@@ -1,0 +1,11 @@
+output "cloudfront_url" { value = module.frontend.cloudfront_url }
+output "frontend_bucket_name" { value = module.frontend.bucket_name }
+output "api_endpoint" { value = module.api.api_endpoint }
+output "cognito_user_pool_id" { value = module.authentication.user_pool_id }
+output "cognito_app_client_id" { value = module.authentication.app_client_id }
+output "products_table_name" { value = module.database.products_table_name }
+output "cart_table_name" { value = module.database.cart_table_name }
+output "orders_table_name" { value = module.database.orders_table_name }
+output "orders_queue_url" { value = module.messaging.orders_queue_url }
+output "event_bus_name" { value = module.messaging.event_bus_name }
+output "cloudtrail_bucket_name" { value = module.audit.cloudtrail_bucket_name }

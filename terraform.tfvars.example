@@ -1,0 +1,5 @@
+aws_region               = "ap-south-1"
+project_name             = "nova-store"
+environment              = "dev"
+frontend_allowed_origin  = "*"
+lambda_log_retention_days = 14

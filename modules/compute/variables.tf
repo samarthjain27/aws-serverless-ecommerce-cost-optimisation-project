@@ -1,0 +1,13 @@
+variable "name" { type = string }
+variable "tags" { type = map(string) }
+variable "log_retention_days" { type = number }
+variable "products_table_name" { type = string }
+variable "products_table_arn" { type = string }
+variable "cart_table_name" { type = string }
+variable "cart_table_arn" { type = string }
+variable "orders_table_name" { type = string }
+variable "orders_table_arn" { type = string }
+variable "orders_queue_arn" { type = string }
+variable "orders_queue_url" { type = string }
+variable "event_bus_arn" { type = string }
+variable "event_bus_name" { type = string }
