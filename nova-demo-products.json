@@ -1,0 +1,40 @@
+{
+  "nova-store-dev-products": [
+    {
+      "PutRequest": {
+        "Item": {
+          "product_id": {"S": "NOVA-001"},
+          "name": {"S": "Wireless Headphones"},
+          "description": {"S": "Enjoy clear sound and comfortable everyday listening."},
+          "category": {"S": "Electronics"},
+          "price": {"N": "2499"},
+          "image_url": {"S": ""}
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "product_id": {"S": "NOVA-002"},
+          "name": {"S": "Smart Watch"},
+          "description": {"S": "A smart companion for your everyday activities."},
+          "category": {"S": "Electronics"},
+          "price": {"N": "3999"},
+          "image_url": {"S": ""}
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "product_id": {"S": "NOVA-003"},
+          "name": {"S": "Travel Backpack"},
+          "description": {"S": "A practical backpack for work, travel and daily use."},
+          "category": {"S": "Accessories"},
+          "price": {"N": "1499"},
+          "image_url": {"S": ""}
+        }
+      }
+    }
+  ]
+}

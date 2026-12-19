@@ -41,13 +41,38 @@ resource "aws_iam_role_policy" "cart" {
   role   = aws_iam_role.cart.id
   policy = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Action = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem", "dynamodb:Query"], Resource = var.cart_table_arn }] })
 }
+
 resource "aws_iam_role_policy" "orders" {
   name = "${var.name}-orders-access"
   role = aws_iam_role.orders.id
-  policy = jsonencode({ Version = "2012-10-17", Statement = [
-    { Effect = "Allow", Action = ["dynamodb:PutItem", "dynamodb:GetItem"], Resource = var.orders_table_arn },
-    { Effect = "Allow", Action = ["sqs:SendMessage"], Resource = var.orders_queue_arn }
-  ] })
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "dynamodb:PutItem",
+          "dynamodb:GetItem",
+          "dynamodb:Query"
+        ]
+        Resource = [
+          var.orders_table_arn,
+          "${var.orders_table_arn}/index/*"
+        ]
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["dynamodb:GetItem"]
+        Resource = var.products_table_arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["sqs:SendMessage"]
+        Resource = var.orders_queue_arn
+      }
+    ]
+  })
 }
 resource "aws_iam_role_policy" "processor" {
   name = "${var.name}-processor-access"
@@ -124,7 +149,13 @@ resource "aws_lambda_function" "orders" {
   source_code_hash = data.archive_file.orders.output_base64sha256
   timeout          = 15
   memory_size      = 128
-  environment { variables = { ORDERS_TABLE = var.orders_table_name, ORDERS_QUEUE_URL = var.orders_queue_url } }
+  environment {
+    variables = {
+      ORDERS_TABLE     = var.orders_table_name
+      ORDERS_QUEUE_URL = var.orders_queue_url
+      PRODUCTS_TABLE   = var.products_table_name
+    }
+  }
   depends_on = [aws_cloudwatch_log_group.lambda, aws_iam_role_policy_attachment.lambda_basic, aws_iam_role_policy.orders]
   tags       = var.tags
 }
