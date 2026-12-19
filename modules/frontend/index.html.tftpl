@@ -1,42 +1,507 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nova Store — Serverless E-Commerce</title>
-  <style>
-    :root { color-scheme: light; font-family: Inter, system-ui, Arial, sans-serif; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f3f6fb; color: #12243a; }
-    main { width: min(720px, calc(100% - 40px)); padding: 36px; border-radius: 20px; background: white; box-shadow: 0 18px 55px #142b4518; }
-    h1 { margin-top: 0; } .pill { display: inline-block; padding: 7px 12px; border-radius: 999px; background: #e5f4ed; color: #17633c; font-size: 13px; font-weight: 700; }
-    code { overflow-wrap: anywhere; background: #f0f3f8; padding: 3px 6px; border-radius: 5px; }
-    li { margin: 10px 0; } .muted { color: #5d6b7b; line-height: 1.6; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Store | Discover More</title>
+<style>
+:root {
+  --dark:#172033;
+  --muted:#778196;
+  --primary:#635bdb;
+  --light:#f6f7fb;
+  --white:#fff;
+  --border:#e9eaf0;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--dark);background:white}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{background:var(--dark);color:white;text-align:center;padding:9px;font-size:12px}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 7%;border-bottom:1px solid var(--border);gap:20px}
+.logo{font-size:25px;font-weight:850;letter-spacing:-1px}
+.logo span{color:var(--primary)}
+nav{display:flex;gap:25px}
+nav button,.header-actions button{background:none;border:0;color:var(--dark);font-weight:600}
+.header-actions{display:flex;gap:15px;align-items:center}
+.hero{margin:30px 5%;padding:65px 7%;border-radius:18px;background:linear-gradient(115deg,#e9e8ff,#f5f1ff 60%,#e7efff);display:flex;align-items:center;justify-content:space-between;gap:30px;min-height:350px}
+.hero h1{font-size:clamp(38px,5vw,62px);line-height:1.08;letter-spacing:-2px;margin:12px 0}
+.hero p{color:#606b80;line-height:1.7;max-width:450px}
+.eyebrow{color:var(--primary);font-weight:800;text-transform:uppercase;letter-spacing:2px;font-size:12px}
+.primary{background:var(--primary);color:white;border:0;border-radius:8px;padding:13px 21px;font-weight:700}
+.secondary{background:white;border:1px solid var(--border);border-radius:8px;padding:12px 18px}
+.hero-art{font-size:120px;filter:drop-shadow(0 15px 20px #7774)}
+.section{padding:35px 7%}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.section-heading h2{font-size:27px;margin:0}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
+.category{border:1px solid var(--border);background:white;padding:9px 17px;border-radius:30px}
+.category.active{background:var(--dark);color:white;border-color:var(--dark)}
+.search{width:min(300px,100%);padding:12px 15px;border:1px solid var(--border);border-radius:8px}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.product{border:1px solid var(--border);border-radius:13px;overflow:hidden;background:white}
+.product-image{height:205px;background:var(--light);display:grid;place-items:center;overflow:hidden}
+.product-image img{width:100%;height:100%;object-fit:cover}
+.product-placeholder{font-size:65px}
+.product-info{padding:16px}
+.product-info h3{font-size:15px;margin:5px 0}
+.product-info p{font-size:13px;color:var(--muted);min-height:35px}
+.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{font-weight:800}
+.add{background:var(--dark);color:white;border:0;padding:9px 12px;border-radius:7px;font-size:12px}
+.empty{padding:35px;text-align:center;color:var(--muted);grid-column:1/-1}
+.features{background:var(--light);display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:35px 7%;text-align:center}
+.feature{padding:15px}
+.feature strong{display:block;margin:10px}
+.feature p{color:var(--muted);font-size:13px}
+footer{background:var(--dark);color:white;padding:35px 7%;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer p{color:#bbc1d0;font-size:13px}
+.overlay{position:fixed;inset:0;background:#11182788;z-index:10;display:none;justify-content:flex-end}
+.overlay.show{display:flex}
+.drawer{background:white;width:min(440px,100%);height:100%;padding:25px;overflow:auto}
+.drawer-head{display:flex;justify-content:space-between;align-items:center}
+.close{border:0;background:#eee;border-radius:50%;width:35px;height:35px}
+.cart-row{display:flex;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid var(--border)}
+.cart-row small{display:block;color:var(--muted);margin-top:5px}
+.cart-row button{border:0;background:none;color:#c44}
+.cart-total{display:flex;justify-content:space-between;font-weight:800;padding:20px 0}
+.modal{position:fixed;inset:0;background:#11182799;z-index:20;display:none;place-items:center;padding:15px}
+.modal.show{display:grid}
+.modal-box{background:white;border-radius:15px;padding:28px;width:min(420px,100%);max-height:90vh;overflow:auto}
+.modal-box h2{margin-top:0}
+.modal-box input{width:100%;padding:12px;margin:7px 0 14px;border:1px solid var(--border);border-radius:7px}
+.modal-box button{margin:5px 0}
+.modal-box .primary{width:100%}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+.status{font-size:13px;color:var(--primary);min-height:20px}
+.account-area{padding:35px 7%;min-height:300px}
+.order-card{border:1px solid var(--border);border-radius:10px;padding:16px;margin:12px 0}
+.hidden{display:none!important}
+@media(max-width:900px){.products{grid-template-columns:repeat(2,1fr)}nav{display:none}.hero-art{font-size:80px}}
+@media(max-width:520px){header{padding:0 5%;height:65px}.hero{margin:18px 4%;padding:35px 7%;min-height:280px}.hero-art{display:none}.section{padding:28px 5%}.products{gap:10px}.product-image{height:145px}.product-info{padding:11px}.product-bottom{align-items:flex-start;flex-direction:column}.features{grid-template-columns:1fr;gap:5px}.section-heading{align-items:flex-start;flex-direction:column}}
+</style>
 </head>
 <body>
-  <main>
-    <span class="pill">Infrastructure deployed</span>
-    <h1>Nova Store</h1>
-    <p class="muted">Your AWS serverless e-commerce foundation is running. This starter page is served from a private S3 bucket through CloudFront and protected by AWS WAF.</p>
-    <h2>Connected services</h2>
-    <ul>
-      <li>API endpoint: <code id="api"></code></li>
-      <li>Cognito User Pool: <code id="pool"></code></li>
-      <li>Region: <code id="region"></code></li>
-    </ul>
-    <p class="muted">Next: create a Cognito user, build your React storefront, and call the API with a Cognito JWT. API routes require authentication.</p>
-  </main>
-  <script>
-    const config = {
-      apiUrl: ${jsonencode(api_url)},
-      userPoolId: ${jsonencode(user_pool_id)},
-      clientId: ${jsonencode(client_id)},
-      region: ${jsonencode(aws_region)}
-    };
-    document.getElementById('api').textContent = config.apiUrl;
-    document.getElementById('pool').textContent = config.userPoolId;
-    document.getElementById('region').textContent = config.region;
-    window.NOVA_STORE_CONFIG = config;
-  </script>
+
+<div class="topbar">WELCOME TO SFSD Retail — DISCOVER SOMETHING NEW</div>
+
+<header>
+  <div class="logo">SFSD Retail<span>.</span></div>
+  <nav>
+    <button onclick="scrollToProducts()">Shop</button>
+    <button onclick="showOrders()">My Orders</button>
+  </nav>
+  <div class="header-actions">
+    <button onclick="openAuth()">Account</button>
+    <button onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow">SFSD Retail</div>
+    <h1>Find your next<br>favourite thing.</h1>
+    <p>Explore a thoughtful collection of products selected to make everyday life better.</p>
+    <button class="primary" onclick="scrollToProducts()">Explore Collection →</button>
+  </div>
+  <div class="hero-art">✦</div>
+</section>
+
+<section class="section" id="shop">
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">Curated for you</div>
+      <h2>Explore Products</h2>
+    </div>
+    <input class="search" id="search" placeholder="Search products..." oninput="renderProducts()">
+  </div>
+  <div class="categories" id="categories"></div>
+  <div class="products" id="products">
+    <div class="empty">Loading products...</div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="feature"><div>✦</div><strong>Curated Collection</strong><p>Discover products selected with care.</p></div>
+  <div class="feature"><div>⌂</div><strong>Easy Ordering</strong><p>A simple and convenient shopping experience.</p></div>
+  <div class="feature"><div>♡</div><strong>Customer First</strong><p>Your shopping experience matters to us.</p></div>
+</section>
+
+<section class="account-area hidden" id="ordersSection">
+  <h2>My Orders</h2>
+  <div id="ordersList">Sign in to view your orders.</div>
+</section>
+
+<footer>
+  <div><div class="logo">SFSD Retail<span>.</span></div><p>A better way to discover everyday products.</p></div>
+  <div><strong>Nova Store</strong><p>Serverless e-commerce demo</p><p>Built with AWS</p></div>
+</footer>
+
+<div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()">
+  <div class="drawer">
+    <div class="drawer-head"><h2>Your Cart</h2><button class="close" onclick="closeCart()">×</button></div>
+    <div id="cartItems"></div>
+    <div class="cart-total"><span>Total</span><span id="cartTotal">₹0</span></div>
+    <button class="primary" style="width:100%" onclick="checkout()">Place Demo Order</button>
+    <p class="note">Demo checkout only. No payment details are collected and no real payment is processed.</p>
+  </div>
+</div>
+
+<div class="modal" id="authModal">
+  <div class="modal-box">
+    <div class="drawer-head"><h2 id="authTitle">Welcome back</h2><button class="close" onclick="closeAuth()">×</button></div>
+    <div id="authForm">
+      <label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+      <label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Password">
+      <button class="primary" onclick="signIn()">Sign in</button>
+      <button class="secondary" style="width:100%" onclick="signUp()">Create account</button>
+    </div>
+    <div id="confirmForm" class="hidden">
+      <p>Enter the confirmation code sent to your email.</p>
+      <input id="confirmCode" placeholder="Confirmation code">
+      <button class="primary" onclick="confirmSignUp()">Verify email</button>
+    </div>
+    <p class="status" id="authStatus"></p>
+    <p class="note">Use a unique password. Never share your password or confirmation code.</p>
+    <button class="secondary" style="width:100%" onclick="signOut()">Sign out</button>
+  </div>
+</div>
+
+<script>
+const config = {
+  apiUrl: ${jsonencode(api_url)},
+  userPoolId: ${jsonencode(user_pool_id)},
+  clientId: ${jsonencode(client_id)},
+  region: ${jsonencode(aws_region)}
+};
+window.NOVA_STORE_CONFIG = config;
+
+let products = [];
+let category = "All";
+let cart = [];
+let idToken = sessionStorage.getItem("nova_id_token") || "";
+let pendingEmail = "";
+
+function money(value) {
+  return "₹" + Number(value || 0).toLocaleString("en-IN");
+}
+function scrollToProducts() {
+  document.getElementById("shop").scrollIntoView({behavior:"smooth"});
+}
+function showStatus(message) {
+  document.getElementById("authStatus").textContent = message;
+}
+function showToast(message) {
+  alert(message);
+}
+function openAuth() {
+  document.getElementById("authModal").classList.add("show");
+  showStatus(idToken ? "You are signed in." : "");
+}
+function closeAuth() {
+  document.getElementById("authModal").classList.remove("show");
+}
+function cognito(target, body) {
+  return fetch("https://cognito-idp." + config.region + ".amazonaws.com/", {
+    method:"POST",
+    headers:{
+      "Content-Type":"application/x-amz-json-1.1",
+      "X-Amz-Target":"AWSCognitoIdentityProviderService." + target
+    },
+    body:JSON.stringify(body)
+  }).then(async response => {
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || "Authentication failed");
+    return data;
+  });
+}
+async function signUp() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  if (!email || !password) return showStatus("Enter your email and password.");
+  try {
+    await cognito("SignUp", {
+      ClientId:config.clientId,
+      Username:email,
+      Password:password,
+      UserAttributes:[{Name:"email",Value:email}]
+    });
+    pendingEmail = email;
+    document.getElementById("authForm").classList.add("hidden");
+    document.getElementById("confirmForm").classList.remove("hidden");
+    showStatus("Check your email for the verification code.");
+  } catch(error) { showStatus(error.message); }
+}
+async function confirmSignUp() {
+  try {
+    await cognito("ConfirmSignUp", {
+      ClientId:config.clientId,
+      Username:pendingEmail,
+      ConfirmationCode:document.getElementById("confirmCode").value.trim()
+    });
+    document.getElementById("confirmForm").classList.add("hidden");
+    document.getElementById("authForm").classList.remove("hidden");
+    showStatus("Email verified. You can now sign in.");
+  } catch(error) { showStatus(error.message); }
+}
+async function signIn() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  try {
+    const result = await cognito("InitiateAuth", {
+      AuthFlow:"USER_PASSWORD_AUTH",
+      ClientId:config.clientId,
+      AuthParameters:{USERNAME:email,PASSWORD:password}
+    });
+    idToken = result.AuthenticationResult.IdToken;
+    sessionStorage.setItem("nova_id_token",idToken);
+    showStatus("Signed in successfully.");
+    closeAuth();
+    loadCart();
+  } catch(error) { showStatus(error.message); }
+}
+function signOut() {
+  idToken = "";
+  cart = [];
+  sessionStorage.removeItem("nova_id_token");
+  updateCartCount();
+  renderCart();
+  showStatus("You have signed out.");
+}
+async function api(path, method, body) {
+  const headers = {"Content-Type":"application/json"};
+  if (idToken) headers.Authorization = "Bearer " + idToken;
+  const response = await fetch(config.apiUrl + path, {
+    method:method || "GET",
+    headers:headers,
+    body:body ? JSON.stringify(body) : undefined
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Request failed");
+  return data;
+}
+async function loadProducts() {
+  try {
+    const data = await api("/products");
+    products = data.items || [];
+    renderCategories();
+    renderProducts();
+  } catch(error) {
+    document.getElementById("products").innerHTML =
+      '<div class="empty">Unable to load products. Please try again later.</div>';
+  }
+}
+function renderCategories() {
+  const names = ["All"].concat([...new Set(products.map(p=>p.category || "Other"))]);
+  document.getElementById("categories").innerHTML = names.map(name =>
+    '<button class="category '+(category===name?'active':'')+'" onclick="setCategory('+JSON.stringify(name)+')">'+escapeHtml(name)+'</button>'
+  ).join("");
+}
+function setCategory(name) {
+  category = name;
+  renderCategories();
+  renderProducts();
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+function renderProducts() {
+  const search = document.getElementById("search").value.toLowerCase();
+  const filtered = products.filter(p =>
+    (category==="All" || (p.category || "Other")===category) &&
+    (String(p.name || "").toLowerCase().includes(search) ||
+     String(p.description || "").toLowerCase().includes(search))
+  );
+  document.getElementById("products").innerHTML = filtered.length ? filtered.map(p =>
+    '<article class="product"><div class="product-image">'+
+    (p.image_url ? '<img src="'+escapeHtml(p.image_url)+'" alt="'+escapeHtml(p.name)+'" onerror="this.style.display=\'none\'">' :
+    '<div class="product-placeholder">✦</div>')+
+    '</div><div class="product-info"><small class="eyebrow">'+escapeHtml(p.category || "Nova")+'</small>'+
+    '<h3>'+escapeHtml(p.name || "Product")+'</h3>'+
+    '<p>'+escapeHtml(p.description || "Discover this product from Nova Store.")+'</p>'+
+    '<div class="product-bottom"><span class="price">'+money(p.price)+'</span>'+
+    '<button class="add" onclick="addToCart(&quot;'+escapeHtml(p.product_id)+'&quot;)">Add to cart</button></div></div></article>'
+  ).join("") : '<div class="empty">No products found.</div>';
+}
+function updateCartCount() {
+  document.getElementById("cartCount").textContent =
+    cart.reduce((sum,item)=>sum+item.quantity,0);
+}
+
+async function addToCart(productId) {
+  const product = products.find(p => p.product_id === productId);
+  if (!product) return;
+
+  if (!idToken) {
+    showToast("Please log in before adding products to your cart.");
+    openAuth();
+    return;
+  }
+
+  const existing = cart.find(item => item.product_id === productId);
+  const quantity = existing ? Math.min(99, existing.quantity + 1) : 1;
+
+  try {
+    await api("/cart", "POST", {
+      product_id: productId,
+      quantity: quantity
+    });
+
+    await loadCart();
+    showToast("Added to cart successfully.");
+  } catch (error) {
+    showToast(error.message || "Unable to add product to cart.");
+  }
+}
+
+function renderCart() {
+  const container = document.getElementById("cartItems");
+  if (!cart.length) {
+    container.innerHTML = '<div class="empty">Your cart is empty.</div>';
+  } else {
+    container.innerHTML = cart.map(item => {
+      const product = products.find(p=>p.product_id===item.product_id) || {};
+      return '<div class="cart-row"><div><strong>'+escapeHtml(product.name || item.product_id)+'</strong>'+
+      '<small>'+money(product.price)+' each</small>'+
+      '<button onclick="changeQuantity(&quot;'+escapeHtml(item.product_id)+'&quot;,-1)">−</button> '+
+item.quantity+' <button onclick="changeQuantity(&quot;'+escapeHtml(item.product_id)+'&quot;,1)">+</button></div>'+
+      '<div><strong>'+money(Number(product.price || 0)*item.quantity)+'</strong>'+
+      '<button onclick="removeItem(&quot;'+escapeHtml(item.product_id)+'&quot;)">Remove</button></div></div>';
+    }).join("");
+  }
+  const total = cart.reduce((sum,item)=>{
+    const p=products.find(x=>x.product_id===item.product_id);
+    return sum+Number(p?.price || 0)*item.quantity;
+  },0);
+  document.getElementById("cartTotal").textContent = money(total);
+}
+
+async function changeQuantity(id, amount) {
+  const item = cart.find(x => x.product_id === id);
+  if (!item) return;
+
+  const quantity = Math.max(1, Math.min(99, item.quantity + amount));
+
+  try {
+    await api("/cart", "POST", {
+      product_id: id,
+      quantity: quantity
+    });
+
+    await loadCart();
+  } catch (error) {
+    showToast(error.message || "Unable to update cart.");
+  }
+}
+
+async function removeItem(id) {
+  try {
+    await api("/cart", "DELETE", {
+      product_id: id
+    });
+
+    await loadCart();
+    showToast("Product removed from cart.");
+  } catch (error) {
+    showToast(error.message || "Unable to remove product.");
+  }
+}
+function openCart() {
+  document.getElementById("cartOverlay").classList.add("show");
+  renderCart();
+}
+function closeCart() {
+  document.getElementById("cartOverlay").classList.remove("show");
+}
+async function loadCart() {
+  if (!idToken) return;
+  try {
+    const data=await api("/cart");
+    cart=data.items || [];
+    updateCartCount();renderCart();
+  } catch(error) { console.error(error); }
+}
+
+async function checkout() {
+  if (!idToken) {
+    closeCart();
+    openAuth();
+    showStatus("Sign in before placing an order.");
+    return;
+  }
+
+  if (!cart.length) return;
+
+  const orderItems = cart.map(item => ({
+    product_id: item.product_id,
+    quantity: item.quantity
+  }));
+
+  try {
+    const result = await api("/orders", "POST", {
+      items: orderItems
+    });
+
+    // The order has been accepted. Now clear the server cart.
+    try {
+      await Promise.all(
+        orderItems.map(item =>
+          api("/cart", "DELETE", {
+            product_id: item.product_id
+          })
+        )
+      );
+
+      cart = [];
+      updateCartCount();
+      renderCart();
+    } catch (cleanupError) {
+      await loadCart();
+      alert(
+        "Your order was accepted! Order ID: " +
+        result.order_id +
+        ". Please check your cart because some items may remain."
+      );
+      closeCart();
+      showOrders();
+      return;
+    }
+
+    closeCart();
+
+    alert(
+      "Your demo order was accepted! Order ID: " +
+      result.order_id
+    );
+
+    showOrders();
+
+  } catch (error) {
+    alert(error.message || "Unable to place your order.");
+  }
+}
+async function showOrders() {
+  const section=document.getElementById("ordersSection");
+  section.classList.remove("hidden");
+  section.scrollIntoView({behavior:"smooth"});
+  const list=document.getElementById("ordersList");
+  if (!idToken) {list.textContent="Please sign in to view your orders.";return;}
+  list.textContent="Loading orders...";
+  try {
+    const data=await api("/orders");
+    const items=data.items || [];
+    list.innerHTML=items.length ? items.map(order =>
+      '<div class="order-card"><strong>Order '+escapeHtml(order.order_id)+'</strong>'+
+      '<p>Status: '+escapeHtml(order.status)+'</p><p>Total: '+money(order.total)+'</p>'+
+      '<small>'+escapeHtml(order.created_at || "")+'</small></div>'
+    ).join("") : "No orders yet.";
+  } catch(error) {list.textContent=error.message;}
+}
+loadProducts();
+if (idToken) loadCart();
+</script>
 </body>
 </html>

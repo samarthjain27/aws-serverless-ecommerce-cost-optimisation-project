@@ -21,14 +21,54 @@ resource "aws_apigatewayv2_authorizer" "cognito" {
   }
 }
 
+
+
 locals {
   api_functions = {
-    products  = { lambda_arn = var.products_lambda_arn, method = "GET", path = "/products" }
-    cart_get  = { lambda_arn = var.cart_lambda_arn, method = "GET", path = "/cart" }
-    cart_post = { lambda_arn = var.cart_lambda_arn, method = "POST", path = "/cart" }
-    orders    = { lambda_arn = var.orders_lambda_arn, method = "POST", path = "/orders" }
+    products = {
+      lambda_arn = var.products_lambda_arn
+      method     = "GET"
+      path       = "/products"
+      auth       = false
+    }
+
+    cart_get = {
+      lambda_arn = var.cart_lambda_arn
+      method     = "GET"
+      path       = "/cart"
+      auth       = true
+    }
+
+    cart_post = {
+      lambda_arn = var.cart_lambda_arn
+      method     = "POST"
+      path       = "/cart"
+      auth       = true
+    }
+
+    cart_delete = {
+      lambda_arn = var.cart_lambda_arn
+      method     = "DELETE"
+      path       = "/cart"
+      auth       = true
+    }
+
+    orders_get = {
+      lambda_arn = var.orders_lambda_arn
+      method     = "GET"
+      path       = "/orders"
+      auth       = true
+    }
+
+    orders = {
+      lambda_arn = var.orders_lambda_arn
+      method     = "POST"
+      path       = "/orders"
+      auth       = true
+    }
   }
 }
+
 
 resource "aws_apigatewayv2_integration" "routes" {
   for_each               = local.api_functions
@@ -39,14 +79,17 @@ resource "aws_apigatewayv2_integration" "routes" {
   payload_format_version = "2.0"
 }
 
+
 resource "aws_apigatewayv2_route" "routes" {
-  for_each           = local.api_functions
-  api_id             = aws_apigatewayv2_api.store.id
-  route_key          = "${each.value.method} ${each.value.path}"
-  target             = "integrations/${aws_apigatewayv2_integration.routes[each.key].id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
+  for_each  = local.api_functions
+  api_id    = aws_apigatewayv2_api.store.id
+  route_key = "${each.value.method} ${each.value.path}"
+  target    = "integrations/${aws_apigatewayv2_integration.routes[each.key].id}"
+
+  authorization_type = each.value.auth ? "JWT" : "NONE"
+  authorizer_id      = each.value.auth ? aws_apigatewayv2_authorizer.cognito.id : null
 }
+
 
 resource "aws_lambda_permission" "api" {
   for_each      = local.api_functions

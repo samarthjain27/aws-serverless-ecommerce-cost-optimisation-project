@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nova Store — Serverless E-Commerce</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, system-ui, Arial, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f3f6fb; color: #12243a; }
+    main { width: min(720px, calc(100% - 40px)); padding: 36px; border-radius: 20px; background: white; box-shadow: 0 18px 55px #142b4518; }
+    h1 { margin-top: 0; } .pill { display: inline-block; padding: 7px 12px; border-radius: 999px; background: #e5f4ed; color: #17633c; font-size: 13px; font-weight: 700; }
+    code { overflow-wrap: anywhere; background: #f0f3f8; padding: 3px 6px; border-radius: 5px; }
+    li { margin: 10px 0; } .muted { color: #5d6b7b; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="pill">Infrastructure deployed</span>
+    <h1>Nova Store</h1>
+    <p class="muted">Your AWS serverless e-commerce foundation is running. This starter page is served from a private S3 bucket through CloudFront and protected by AWS WAF.</p>
+    <h2>Connected services</h2>
+    <ul>
+      <li>API endpoint: <code id="api"></code></li>
+      <li>Cognito User Pool: <code id="pool"></code></li>
+      <li>Region: <code id="region"></code></li>
+    </ul>
+    <p class="muted">Next: create a Cognito user, build your React storefront, and call the API with a Cognito JWT. API routes require authentication.</p>
+  </main>
+  <script>
+    const config = {
+      apiUrl: ${jsonencode(api_url)},
+      userPoolId: ${jsonencode(user_pool_id)},
+      clientId: ${jsonencode(client_id)},
+      region: ${jsonencode(aws_region)}
+    };
+    document.getElementById('api').textContent = config.apiUrl;
+    document.getElementById('pool').textContent = config.userPoolId;
+    document.getElementById('region').textContent = config.region;
+    window.NOVA_STORE_CONFIG = config;
+  </script>
+</body>
+</html>
